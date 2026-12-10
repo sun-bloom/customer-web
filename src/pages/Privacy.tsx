@@ -225,7 +225,7 @@ export const Privacy: React.FC = () => {
               <li><strong>Firebase by Google LLC:</strong> Customer authentication token issuance, session verification infrastructure, and email verification link delivery.</li>
               <li><strong>PayU Payments Private Limited:</strong> RBI-licensed payment gateway partner handling secure payment settlement.</li>
               <li><strong>Cloudflare, Inc.:</strong> CDN, DDoS mitigation, and SSL/TLS edge certificate provider ensuring safe website browsing.</li>
-              <li><strong>Aiven Cloud:</strong> Encrypted PostgreSQL database hosting provider storing product catalog and client order history.</li>
+              <li><strong>Neon (Neon, Inc.):</strong> Encrypted serverless PostgreSQL database hosting provider storing product catalog and client order history.</li>
               <li><strong>Logistics &amp; Courier Partners:</strong> Insured domestic courier partners (such as Delhivery, Blue Dart, or India Post) receiving recipient name, delivery address, and phone number exclusively for parcel transportation.</li>
             </ul>
             <p className="text-xs text-[#7D6460]">
