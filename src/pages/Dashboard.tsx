@@ -6,7 +6,6 @@ import { useAuth } from '../hooks/useAuth';
 import { useStore } from '@nanostores/react';
 import { $cartItems, addToCart } from '../stores/cartStore';
 import {
-  getProductsApi,
   getCategoriesApi,
   getRecentProductsApi,
   getCustomerOrdersApi,
@@ -27,55 +26,63 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 
+const STOREFRONT_CACHE_KEY = 'sunbloom_storefront_cache_v1';
+
+function readCachedStorefront(): { categories: Category[]; recentProducts: Product[] } | null {
+  try {
+    const raw = sessionStorage.getItem(STOREFRONT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.categories) && Array.isArray(parsed?.recentProducts)) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
 export const Dashboard: React.FC = () => {
   const { user, profile, token } = useAuth();
   const cartItems = useStore($cartItems);
   const navigate = useNavigate();
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const initialCache = useMemo(() => readCachedStorefront(), []);
+  const [recentProducts, setRecentProducts] = useState<Product[]>(initialCache?.recentProducts || []);
+  const [categories, setCategories] = useState<Category[]>(initialCache?.categories || []);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCache);
 
   // Variant Modal
   const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
   const [chosenVariantId, setChosenVariantId] = useState<string>('');
 
+  // Load public catalog once (non-blocking, stale-while-revalidate)
   useEffect(() => {
     let isMounted = true;
 
-    async function loadData() {
-      setLoading(true);
+    async function loadStorefront() {
       try {
-        const [prodRes, catRes, recentRes] = await Promise.all([
-          getProductsApi().catch(() => ({ products: [] })),
-          getCategoriesApi().catch(() => ({ categories: [] })),
-          getRecentProductsApi(8).catch(() => ({ products: [] })),
+        const [catRes, recentRes] = await Promise.all([
+          getCategoriesApi().catch(() => null),
+          getRecentProductsApi(8).catch(() => null),
         ]);
 
-        if (isMounted) {
-          const activeProds = (prodRes.products || []).filter((p: Product) => p.isActive);
-          setProducts(activeProds);
-          setCategories(catRes.categories || []);
+        if (!isMounted) return;
 
-          // Real recent products from backend or fallback to latest sorted activeProds
-          const recent = (recentRes.products || []).filter((p: Product) => p.isActive);
-          if (recent.length > 0) {
-            setRecentProducts(recent);
-          } else {
-            const sortedByDate = [...activeProds].sort(
-              (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        const nextCategories = catRes?.categories || categories;
+        const nextRecent = recentRes?.products
+          ? recentRes.products.filter((p: Product) => p.isActive)
+          : recentProducts;
+
+        if (catRes?.categories) setCategories(nextCategories);
+        if (recentRes?.products) setRecentProducts(nextRecent);
+
+        if (catRes?.categories || recentRes?.products) {
+          try {
+            sessionStorage.setItem(
+              STOREFRONT_CACHE_KEY,
+              JSON.stringify({ categories: nextCategories, recentProducts: nextRecent })
             );
-            setRecentProducts(sortedByDate.slice(0, 4));
-          }
-
-          if (token) {
-            const ordRes = await getCustomerOrdersApi(token).catch(() => ({ orders: [] }));
-            if (isMounted) {
-              setOrders(ordRes.orders || []);
-            }
-          }
+          } catch {}
         }
       } catch (err) {
         console.error('Failed to load storefront data:', err);
@@ -84,8 +91,25 @@ export const Dashboard: React.FC = () => {
       }
     }
 
-    loadData();
+    loadStorefront();
 
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Load customer orders independently so auth never blocks storefront paint
+  useEffect(() => {
+    if (!token) {
+      setOrders([]);
+      return;
+    }
+    let isMounted = true;
+    getCustomerOrdersApi(token)
+      .then((ordRes) => {
+        if (isMounted) setOrders(ordRes.orders || []);
+      })
+      .catch(() => {});
     return () => {
       isMounted = false;
     };
@@ -184,17 +208,6 @@ export const Dashboard: React.FC = () => {
     setSelectedProductForModal(null);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-[80vh] flex flex-col items-center justify-center bg-[#FCF9F5]">
-        <div className="w-12 h-12 rounded-full border-2 border-[#E69CB0]/40 border-t-[#8B2E4B] animate-spin mb-4"></div>
-        <p className="font-heading text-sm text-[#8B2E4B] uppercase tracking-widest">
-          Opening Sunbloom Adorn Storefront…
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="w-full bg-[#FCF9F5] text-[#2A1C19]">
       
@@ -253,7 +266,7 @@ export const Dashboard: React.FC = () => {
       {/* ============================================================ */}
       {/* 2. ATELIER CATEGORIES                                        */}
       {/* ============================================================ */}
-      {categories.length > 0 && (
+      {(loading || categories.length > 0) && (
         <section className="py-12 sm:py-16 lg:py-20 bg-[#FCF9F5] border-b border-[#E8DCCF]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
@@ -278,11 +291,19 @@ export const Dashboard: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-              {categories.map((cat) => (
-                <CategoryCard key={cat.id} category={cat} />
-              ))}
-            </div>
+            {loading && categories.length === 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {[0, 1, 2].map((idx) => (
+                  <div key={idx} className="h-56 rounded-2xl bg-[#F4ECE3] animate-pulse border border-[#E8DCCF]" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {categories.map((cat) => (
+                  <CategoryCard key={cat.id} category={cat} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -290,7 +311,7 @@ export const Dashboard: React.FC = () => {
       {/* ============================================================ */}
       {/* 3. RECENTLY ADDED                                            */}
       {/* ============================================================ */}
-      {recentProducts.length > 0 && (
+      {(loading || recentProducts.length > 0) && (
         <section className="py-12 sm:py-16 bg-white border-b border-[#E8DCCF]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
@@ -316,11 +337,19 @@ export const Dashboard: React.FC = () => {
             </div>
 
             {/* Responsive Products Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
-              {recentProducts.map((product) => (
-                <ProductCard key={`recent-${product.id}`} product={product} />
-              ))}
-            </div>
+            {loading && recentProducts.length === 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx} className="h-72 rounded-2xl bg-[#FAF6F0] animate-pulse border border-[#E8DCCF]" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
+                {recentProducts.map((product) => (
+                  <ProductCard key={`recent-${product.id}`} product={product} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}

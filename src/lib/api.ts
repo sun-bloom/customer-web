@@ -27,12 +27,20 @@ export const API_BASE_URL = RAW_ENV_URL
   ? (isProductionHost && pointsToLocalhost ? RENDER_BACKEND_URL : RAW_ENV_URL)
   : (import.meta.env.DEV ? '' : RENDER_BACKEND_URL);
 
-// Generic Fetcher with Timeout and Error Handling
+// Generic Fetcher with Cold-Start Retry, Timeout, and Error Handling
 export async function apiFetch<T>(
   endpoint: string,
-  options: RequestInit & { token?: string | null; timeoutMs?: number } = {}
+  options: RequestInit & { token?: string | null; timeoutMs?: number; retries?: number } = {}
 ): Promise<T> {
-  const { token, timeoutMs = 12000, headers: customHeaders, ...fetchOptions } = options;
+  const method = (options.method || 'GET').toUpperCase();
+  const isGet = method === 'GET';
+  const {
+    token,
+    timeoutMs = isGet ? 35000 : 15000,
+    retries = isGet ? 2 : 0,
+    headers: customHeaders,
+    ...fetchOptions
+  } = options;
 
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
 
@@ -45,34 +53,57 @@ export async function apiFetch<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const maxAttempts = isGet ? 1 + retries : 1;
+  let lastError: Error | null = null;
 
-  try {
-    const response = await fetch(url, {
-      ...fetchOptions,
-      headers,
-      signal: controller.signal,
-    });
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    clearTimeout(timer);
+    try {
+      const response = await fetch(url, {
+        ...fetchOptions,
+        method,
+        headers,
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errBody = await response.json().catch(() => ({}));
-      const error: any = new Error(errBody.message || errBody.error || `HTTP ${response.status}`);
-      error.status = response.status;
-      error.body = errBody;
-      throw error;
+      clearTimeout(timer);
+
+      if (isGet && [502, 503, 504].includes(response.status) && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 1200 * attempt));
+        continue;
+      }
+
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        const error: any = new Error(errBody.message || errBody.error || `HTTP ${response.status}`);
+        error.status = response.status;
+        error.body = errBody;
+        throw error;
+      }
+
+      return await response.json();
+    } catch (err: any) {
+      clearTimeout(timer);
+      // Never retry 4xx client errors
+      if (err?.status && err.status >= 400 && err.status < 500) {
+        throw err;
+      }
+      lastError =
+        err.name === 'AbortError'
+          ? new Error('Request timed out. Please check your network connection.')
+          : err;
+
+      if (isGet && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 1200 * attempt));
+        continue;
+      }
+      throw lastError;
     }
-
-    return await response.json();
-  } catch (err: any) {
-    clearTimeout(timer);
-    if (err.name === 'AbortError') {
-      throw new Error('Request timed out. Please check your network connection.');
-    }
-    throw err;
   }
+
+  throw lastError || new Error('Request failed');
 }
 
 // ── Auth & Customer Sync ──────────────────────────────────────────────────
