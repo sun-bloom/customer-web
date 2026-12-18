@@ -253,7 +253,7 @@ export const Dashboard: React.FC = () => {
       {/* ============================================================ */}
       {/* 1. HERO / BANNER SLIDER                                      */}
       {/* ============================================================ */}
-      <section className="relative overflow-hidden pt-4 pb-8 sm:py-8 lg:py-10 border-b border-[#E8DCCF] bg-paint-blend">
+      <section className="relative overflow-hidden pt-2 pb-5 sm:py-8 lg:py-10 border-b border-[#E8DCCF] bg-paint-blend">
         {/* Soft Ambient Blush Pink + Champagne Gold Glow Accents */}
         <div className="absolute top-0 right-0 w-[380px] lg:w-[560px] h-[380px] lg:h-[560px] rounded-full bg-radial from-[#F9D5DF]/30 via-[#FDF2F5]/20 to-transparent blur-3xl pointer-events-none -z-0"></div>
         <div className="absolute bottom-0 left-0 w-[320px] h-[320px] rounded-full bg-radial from-[#F2E5CC]/35 via-[#FAF5EB]/20 to-transparent blur-3xl pointer-events-none -z-0"></div>
@@ -267,9 +267,9 @@ export const Dashboard: React.FC = () => {
       {/* 2. ATELIER CATEGORIES                                        */}
       {/* ============================================================ */}
       {(loading || categories.length > 0) && (
-        <section className="py-12 sm:py-16 lg:py-20 bg-[#FCF9F5] border-b border-[#E8DCCF]">
+        <section className="py-8 sm:py-16 lg:py-20 bg-[#FCF9F5] border-b border-[#E8DCCF]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-10 gap-2 sm:gap-3">
               <div>
                 <span className="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#7A223B] font-medium block mb-1">
                   Curated Universes
@@ -292,13 +292,13 @@ export const Dashboard: React.FC = () => {
             </div>
 
             {loading && categories.length === 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                 {[0, 1, 2].map((idx) => (
                   <div key={idx} className="h-56 rounded-2xl bg-[#F4ECE3] animate-pulse border border-[#E8DCCF]" />
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                 {categories.map((cat) => (
                   <CategoryCard key={cat.id} category={cat} />
                 ))}
@@ -312,9 +312,9 @@ export const Dashboard: React.FC = () => {
       {/* 3. RECENTLY ADDED                                            */}
       {/* ============================================================ */}
       {(loading || recentProducts.length > 0) && (
-        <section className="py-12 sm:py-16 bg-white border-b border-[#E8DCCF]">
+        <section className="py-8 sm:py-16 bg-white border-b border-[#E8DCCF]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-10 gap-2 sm:gap-3">
               <div>
                 <span className="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#7A223B] font-medium block mb-1">
                   FRESH ARRIVALS
@@ -338,13 +338,13 @@ export const Dashboard: React.FC = () => {
 
             {/* Responsive Products Grid */}
             {loading && recentProducts.length === 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-7">
                 {[0, 1, 2, 3].map((idx) => (
                   <div key={idx} className="h-72 rounded-2xl bg-[#FAF6F0] animate-pulse border border-[#E8DCCF]" />
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-7">
                 {recentProducts.map((product) => (
                   <ProductCard key={`recent-${product.id}`} product={product} />
                 ))}
@@ -357,13 +357,13 @@ export const Dashboard: React.FC = () => {
       {/* ============================================================ */}
       {/* 4. JEWELLERY STANDARDS                                       */}
       {/* ============================================================ */}
-      <section className="py-12 sm:py-16 bg-[#FAF6F0] border-b border-[#E8DCCF]">
+      <section className="py-8 sm:py-16 bg-[#FAF6F0] border-b border-[#E8DCCF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10 space-y-1.5 sm:space-y-2">
             <span className="text-[10px] uppercase tracking-[0.24em] text-[#7A223B] font-semibold block">
               JEWELLERY STANDARDS
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl text-[#2A1C19] font-normal">
+            <h2 className="font-heading text-xl sm:text-3xl text-[#2A1C19] font-normal">
               Curated for <span className="font-serif italic text-rose-gold-gradient">Everyday Elegance</span>
             </h2>
             <p className="text-xs sm:text-sm text-[#755B55] font-light">
@@ -371,43 +371,43 @@ export const Dashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div className="bg-white border border-[#E8DCCF] p-5 sm:p-6 rounded-2xl text-center space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
-              <div className="w-10 h-10 rounded-xl bg-[#FCE7EC] border border-[#DFC598]/50 flex items-center justify-center text-[#7A223B] mx-auto">
-                <Sparkles className="w-4.5 h-4.5 text-[#DFC598]" />
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="bg-white border border-[#E8DCCF] p-3.5 sm:p-6 rounded-2xl text-center space-y-2 sm:space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FCE7EC] border border-[#DFC598]/50 flex items-center justify-center text-[#7A223B] mx-auto">
+                <Sparkles className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#DFC598]" />
               </div>
-              <h4 className="font-heading text-sm sm:text-base font-semibold text-[#2A1C19]">18K PVD Waterproof Gold</h4>
-              <p className="text-xs text-[#755B55] leading-relaxed font-light">
+              <h4 className="font-heading text-xs sm:text-base font-semibold text-[#2A1C19]">18K PVD Waterproof Gold</h4>
+              <p className="text-[11px] sm:text-xs text-[#755B55] leading-relaxed font-light">
                 PVD-coated jewellery designed to withstand everyday wear, moisture and regular use while maintaining its finish.
               </p>
             </div>
 
-            <div className="bg-white border border-[#E8DCCF] p-5 sm:p-6 rounded-2xl text-center space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EB] border border-[#DFC598]/50 flex items-center justify-center text-[#DFC598] mx-auto">
-                <Award className="w-4.5 h-4.5 text-[#7A223B]" />
+            <div className="bg-white border border-[#E8DCCF] p-3.5 sm:p-6 rounded-2xl text-center space-y-2 sm:space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF5EB] border border-[#DFC598]/50 flex items-center justify-center text-[#DFC598] mx-auto">
+                <Award className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#7A223B]" />
               </div>
-              <h4 className="font-heading text-sm sm:text-base font-semibold text-[#2A1C19]">Korean-Inspired Designs</h4>
-              <p className="text-xs text-[#755B55] leading-relaxed font-light">
+              <h4 className="font-heading text-xs sm:text-base font-semibold text-[#2A1C19]">Korean-Inspired Designs</h4>
+              <p className="text-[11px] sm:text-xs text-[#755B55] leading-relaxed font-light">
                 Lightweight and stylish designs featuring modern silhouettes, delicate details and effortless everyday appeal.
               </p>
             </div>
 
-            <div className="bg-white border border-[#E8DCCF] p-5 sm:p-6 rounded-2xl text-center space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
-              <div className="w-10 h-10 rounded-xl bg-[#FCE7EC] border border-[#DFC598]/50 flex items-center justify-center text-[#7A223B] mx-auto">
-                <ShieldCheck className="w-4.5 h-4.5 text-[#DFC598]" />
+            <div className="bg-white border border-[#E8DCCF] p-3.5 sm:p-6 rounded-2xl text-center space-y-2 sm:space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FCE7EC] border border-[#DFC598]/50 flex items-center justify-center text-[#7A223B] mx-auto">
+                <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#DFC598]" />
               </div>
-              <h4 className="font-heading text-sm sm:text-base font-semibold text-[#2A1C19]">Hypoallergenic 316L</h4>
-              <p className="text-xs text-[#755B55] leading-relaxed font-light">
+              <h4 className="font-heading text-xs sm:text-base font-semibold text-[#2A1C19]">Hypoallergenic 316L</h4>
+              <p className="text-[11px] sm:text-xs text-[#755B55] leading-relaxed font-light">
                 Selected pieces made with 316L stainless steel, known for its durability and skin-friendly properties.
               </p>
             </div>
 
-            <div className="bg-white border border-[#E8DCCF] p-5 sm:p-6 rounded-2xl text-center space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EB] border border-[#DFC598]/50 flex items-center justify-center text-[#DFC598] mx-auto">
-                <Truck className="w-4.5 h-4.5 text-[#7A223B]" />
+            <div className="bg-white border border-[#E8DCCF] p-3.5 sm:p-6 rounded-2xl text-center space-y-2 sm:space-y-2.5 shadow-2xs hover:border-[#DFC598] transition-all">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF5EB] border border-[#DFC598]/50 flex items-center justify-center text-[#DFC598] mx-auto">
+                <Truck className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#7A223B]" />
               </div>
-              <h4 className="font-heading text-sm sm:text-base font-semibold text-[#2A1C19]">Pan-India Insured Dispatch</h4>
-              <p className="text-xs text-[#755B55] leading-relaxed font-light">
+              <h4 className="font-heading text-xs sm:text-base font-semibold text-[#2A1C19]">Pan-India Insured Dispatch</h4>
+              <p className="text-[11px] sm:text-xs text-[#755B55] leading-relaxed font-light">
                 Securely packed and carefully dispatched across India with courier tracking for a smooth delivery experience.
               </p>
             </div>

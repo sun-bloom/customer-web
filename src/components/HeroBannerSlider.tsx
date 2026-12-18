@@ -244,9 +244,9 @@ export const HeroBannerSlider: React.FC = () => {
       {/* Responsive Dimensions & Layout Variables */}
       <style>{`
         .sunbloom-hero-carousel {
-          --slide-w: 86%;
-          --slide-gap: 12px;
-          --slide-ratio: 16/8;
+          --slide-w: 91%;
+          --slide-gap: 10px;
+          --slide-ratio: 16/9;
         }
         @media (min-width: 640px) {
           .sunbloom-hero-carousel {
@@ -338,22 +338,22 @@ export const HeroBannerSlider: React.FC = () => {
         type="button"
         onClick={goPrev}
         aria-label="Previous banner"
-        className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 sm:bg-white/90 hover:bg-white text-[#7A223B] border border-[#DFC598]/70 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+        className="absolute left-1.5 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-white/95 sm:bg-white/90 hover:bg-white text-[#7A223B] border border-[#DFC598]/70 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
       >
-        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+        <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
       </button>
 
       <button
         type="button"
         onClick={goNext}
         aria-label="Next banner"
-        className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 sm:bg-white/90 hover:bg-white text-[#7A223B] border border-[#DFC598]/70 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+        className="absolute right-1.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-white/95 sm:bg-white/90 hover:bg-white text-[#7A223B] border border-[#DFC598]/70 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
       >
-        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+        <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
       </button>
 
       {/* Navigation Dots */}
-      <div className="flex items-center justify-center gap-2 pt-4 sm:pt-5">
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-3 sm:pt-5">
         {banners.map((_, i) => (
           <button
             key={i}

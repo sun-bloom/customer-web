@@ -69,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <div className="group relative bg-white rounded-2xl sm:rounded-3xl border border-[#E8DCCF] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#DFC598] transition-all duration-300 flex flex-col">
       {/* Product Image Container (Crisp, Balanced & Untinted) */}
-      <Link to={`/products/${product.slug || product.id}`} className="relative aspect-square sm:aspect-[4/4.5] max-h-[250px] sm:max-h-[280px] overflow-hidden bg-[#FAF5EB] block">
+      <Link to={`/products/${product.slug || product.id}`} className="relative aspect-square sm:aspect-[4/4.5] max-h-[190px] sm:max-h-[280px] overflow-hidden bg-[#FAF5EB] block">
         {primaryImage ? (
           <>
             <img
@@ -98,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {defaultVariant && defaultVariant.isAvailable !== false && (
           <button
             onClick={handleQuickAdd}
-            className="absolute bottom-2.5 right-2.5 p-2 sm:p-2.5 rounded-xl btn-rose-primary shadow-xs opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 hover:scale-105 cursor-pointer"
+            className="absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 p-2 sm:p-2.5 rounded-xl btn-rose-primary shadow-xs opacity-95 sm:opacity-0 sm:group-hover:opacity-100 translate-y-0 sm:translate-y-2 sm:group-hover:translate-y-0 transition-all duration-300 hover:scale-105 cursor-pointer"
             aria-label="Add to cart"
             title="Quick add to bag"
           >
@@ -108,7 +108,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       </Link>
 
       {/* Product Info */}
-      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-[#FCF9F7]">
+      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-[#FCF9F7]">
         <div>
           <span className="text-[10px] uppercase tracking-widest text-[#7A223B] font-medium block mb-1">
             {product.category || 'Fine Jewellery'}
